@@ -5,10 +5,18 @@ const {
     getTaskById, 
     createTask, 
     updateTask, 
-    deleteTask 
+    deleteTask,
+    getTaskStats,
+    getRecentTasks 
 } = require('../controllers/task.controller');
 
 // Map endpoints to their respective controller functions
+router.route('/stats')
+    .get(getTaskStats);
+
+router.route('/recent')
+    .get(getRecentTasks);
+    
 router.route('/')
     .get(getAllTasks)
     .post(createTask);

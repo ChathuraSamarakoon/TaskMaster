@@ -66,10 +66,41 @@ const deleteTask = async (req, res) => {
     }
 };
 
+// Get task statistics using Mongoose aggregation pipeline
+const getTaskStats = async (req, res) => {
+    try {
+        // Group tasks by their status and count them
+        const stats = await Task.aggregate([
+            {
+                $group: {
+                    _id: '$status',
+                    count: { $sum: 1 }
+                }
+            }
+        ]);
+        res.status(200).json(stats);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching task stats', error: error.message });
+    }
+};
+
+// Get the 5 most recently created tasks
+const getRecentTasks = async (req, res) => {
+    try {
+        // Find tasks, sort by createdAt in descending order (-1), and limit to 5
+        const recentTasks = await Task.find().sort({ createdAt: -1 }).limit(5);
+        res.status(200).json(recentTasks);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching recent tasks', error: error.message });
+    }
+};
+
 module.exports = {
     getAllTasks,
     getTaskById,
     createTask,
     updateTask,
-    deleteTask
+    deleteTask,
+    getTaskStats,
+    getRecentTasks
 };
