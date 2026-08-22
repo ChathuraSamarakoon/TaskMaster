@@ -153,10 +153,13 @@ export default function TasksPage() {
 
             {/* Tasks List / Table Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                
+                {/* Table Header */}
                 <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:grid">
-                    <div className="col-span-4">Task Title</div>
-                    <div className="col-span-4">Description</div>
+                    <div className="col-span-3">Task Title</div>
+                    <div className="col-span-3">Description</div>
                     <div className="col-span-2">Status</div>
+                    <div className="col-span-2">Due Date</div>
                     <div className="col-span-2 text-right">Actions</div>
                 </div>
 
@@ -168,22 +171,22 @@ export default function TasksPage() {
                             {tasks.length === 0 ? 'No tasks found. Click "Add Task" to create one.' : 'No tasks match your search or filter.'}
                         </div>
                     ) : (
-                        // Map over filteredTasks instead of tasks
                         filteredTasks.map((task) => (
                             <div key={task._id} className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 items-center hover:bg-gray-50 transition-colors">
-                                <div className="sm:col-span-4">
+                                
+                                {/* Title */}
+                                <div className="sm:col-span-3">
                                     <p className="text-sm font-semibold text-gray-900 truncate">{task.title}</p>
-                                    <p className="text-xs text-gray-500 mt-0.5">
-                                        {task.dueDate ? format(new Date(task.dueDate), 'MMM d, yyyy') : 'No date'}
-                                    </p>
                                 </div>
                                 
-                                <div className="sm:col-span-4">
+                                {/* Description */}
+                                <div className="sm:col-span-3">
                                     <p className="text-sm text-gray-600 truncate">
                                         {task.description || '-'}
                                     </p>
                                 </div>
                                 
+                                {/* Status */}
                                 <div className="sm:col-span-2 flex items-center">
                                     <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium
                                         ${task.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : ''}
@@ -193,7 +196,15 @@ export default function TasksPage() {
                                         {task.status}
                                     </span>
                                 </div>
+
+                                {/*  Due Date  */}
+                                <div className="sm:col-span-2 flex items-center">
+                                    <p className="text-sm text-gray-600">
+                                        {task.dueDate ? format(new Date(task.dueDate), 'MMM d, yyyy') : '-'}
+                                    </p>
+                                </div>
                                 
+                                {/* Actions */}
                                 <div className="sm:col-span-2 flex justify-end gap-2">
                                     <button 
                                         onClick={() => openEditModal(task)}
