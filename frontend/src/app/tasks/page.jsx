@@ -10,11 +10,14 @@ export default function TasksPage() {
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     
+    // Search and Filter state management
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('All');
+
     // Modal state management
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
 
-    // Fetch tasks directly inside useEffect to satisfy React lint rules completely
     useEffect(() => {
         const fetchTasks = async () => {
             try {
@@ -31,7 +34,6 @@ export default function TasksPage() {
         fetchTasks();
     }, []);
 
-    // Keep a standalone fetchTasks reference for updating after add/edit/delete
     const fetchTasksAgain = async () => {
         try {
             const response = await api.get('/tasks');
@@ -42,37 +44,30 @@ export default function TasksPage() {
         }
     };
 
-    // Handle opening the modal for a new task
     const openAddModal = () => {
         setEditingTask(null);
         setIsModalOpen(true);
     };
 
-    // Handle opening the modal to edit an existing task
     const openEditModal = (task) => {
         setEditingTask(task);
         setIsModalOpen(true);
     };
 
-    // Handle closing the modal
     const closeModal = () => {
         setIsModalOpen(false);
         setEditingTask(null);
     };
 
-    // Handle saving a task (both Create and Update)
     const handleSaveTask = async (taskData) => {
         try {
             if (editingTask) {
-                // Update existing task
                 await api.put(`/tasks/${editingTask._id}`, taskData);
                 toast.success('Task updated successfully!');
             } else {
-                // Create new task
                 await api.post('/tasks', taskData);
                 toast.success('Task created successfully!');
             }
-            // Refresh the list and close the modal
             fetchTasksAgain();
             closeModal();
         } catch (error) {
@@ -81,7 +76,6 @@ export default function TasksPage() {
         }
     };
 
-    // Handle deleting a task
     const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to delete this task?')) {
             try {
@@ -95,20 +89,29 @@ export default function TasksPage() {
         }
     };
 
+    // Filter tasks based on search query and selected status
+    const filteredTasks = tasks.filter((task) => {
+        const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                              (task.description && task.description.toLowerCase().includes(searchQuery.toLowerCase()));
+        
+        const matchesStatus = statusFilter === 'All' || task.status === statusFilter;
+        
+        return matchesSearch && matchesStatus;
+    });
+
     return (
         <div className="flex flex-col h-full">
-            {/* Toaster component to render our notifications */}
             <Toaster position="top-right" />
 
-            {/* Header Section matching the UI design */}
-            <div className="flex justify-between items-end mb-8">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 mb-1">All Tasks</h1>
                     <p className="text-gray-500 text-sm">Manage and track your project tasks.</p>
                 </div>
                 <button 
                     onClick={openAddModal}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 shadow-sm"
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap"
                 >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path>
@@ -117,42 +120,71 @@ export default function TasksPage() {
                 </button>
             </div>
 
+            {/* Search and Filter Section */}
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                {/* Search Bar */}
+                <div className="relative flex-1">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="Search tasks..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10 w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                    />
+                </div>
+
+                {/* Status Filter Dropdown */}
+                <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white min-w-[150px]"
+                >
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
             {/* Tasks List / Table Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                {/* Table Header */}
-                <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:grid">
                     <div className="col-span-4">Task Title</div>
                     <div className="col-span-4">Description</div>
                     <div className="col-span-2">Status</div>
                     <div className="col-span-2 text-right">Actions</div>
                 </div>
 
-                {/* Table Body */}
                 <div className="divide-y divide-gray-100">
                     {loading ? (
                         <div className="p-8 text-center text-gray-500">Loading tasks...</div>
-                    ) : tasks.length === 0 ? (
-                        <div className="p-8 text-center text-gray-500">No tasks found. Click "Add Task" to create one.</div>
+                    ) : filteredTasks.length === 0 ? (
+                        <div className="p-8 text-center text-gray-500">
+                            {tasks.length === 0 ? 'No tasks found. Click "Add Task" to create one.' : 'No tasks match your search or filter.'}
+                        </div>
                     ) : (
-                        tasks.map((task) => (
-                            <div key={task._id} className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-gray-50 transition-colors">
-                                {/* Title and Date */}
-                                <div className="col-span-4">
+                        // Map over filteredTasks instead of tasks
+                        filteredTasks.map((task) => (
+                            <div key={task._id} className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 items-center hover:bg-gray-50 transition-colors">
+                                <div className="sm:col-span-4">
                                     <p className="text-sm font-semibold text-gray-900 truncate">{task.title}</p>
                                     <p className="text-xs text-gray-500 mt-0.5">
                                         {task.dueDate ? format(new Date(task.dueDate), 'MMM d, yyyy') : 'No date'}
                                     </p>
                                 </div>
                                 
-                                {/* Description */}
-                                <div className="col-span-4">
+                                <div className="sm:col-span-4">
                                     <p className="text-sm text-gray-600 truncate">
                                         {task.description || '-'}
                                     </p>
                                 </div>
                                 
-                                {/* Status Badge */}
-                                <div className="col-span-2">
+                                <div className="sm:col-span-2 flex items-center">
                                     <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium
                                         ${task.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : ''}
                                         ${task.status === 'In Progress' ? 'bg-indigo-100 text-indigo-700' : ''}
@@ -162,8 +194,7 @@ export default function TasksPage() {
                                     </span>
                                 </div>
                                 
-                                {/* Actions (Edit / Delete) */}
-                                <div className="col-span-2 flex justify-end gap-2">
+                                <div className="sm:col-span-2 flex justify-end gap-2">
                                     <button 
                                         onClick={() => openEditModal(task)}
                                         className="p-1.5 text-gray-400 hover:text-indigo-600 rounded transition-colors"
@@ -189,7 +220,6 @@ export default function TasksPage() {
                 </div>
             </div>
 
-            {/* Render Modal if it is open */}
             {isModalOpen && (
                 <TaskForm 
                     key={editingTask ? editingTask._id : 'new-task'} 
