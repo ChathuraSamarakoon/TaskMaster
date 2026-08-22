@@ -13,6 +13,8 @@ A full-stack web application built to help users manage their daily tasks effici
 ### Task Management (Add/Edit Modal)
 ![Add Task Modal](screenshots/image_a05b13.png)
 
+
+
 ## 🚀 Features
 
 - **Interactive Dashboard:** View task statistics through dynamic overview cards and a customized pie chart.
@@ -24,6 +26,7 @@ A full-stack web application built to help users manage their daily tasks effici
 ## 💻 Tech Stack
 
 **Frontend:**
+
 - [Next.js](https://nextjs.org/) (React Framework - App Router)
 - [Tailwind CSS v4](https://tailwindcss.com/) (Styling)
 - [Recharts](https://recharts.org/) (Data Visualization)
@@ -32,69 +35,106 @@ A full-stack web application built to help users manage their daily tasks effici
 - [Date-fns](https://date-fns.org/) (Date formatting)
 
 **Backend:**
+
 - [Node.js](https://nodejs.org/) & [Express.js](https://expressjs.com/) (Server & API)
 - [MongoDB](https://www.mongodb.com/) & [Mongoose](https://mongoosejs.com/) (Database & ODM)
 - [Cors](https://expressjs.com/en/resources/middleware/cors.html) (Cross-Origin Resource Sharing)
 - [Dotenv](https://www.npmjs.com/package/dotenv) (Environment Variables)
 
+**DevOps:**
+
+- [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
+
 ## 📁 Project Structure
 
-```text
+```
 task-management-system/
 ├── backend/               # Node.js + Express API
 │   ├── config/            # Database configuration
 │   ├── controllers/       # API logic
 │   ├── models/            # Mongoose schemas
 │   ├── routes/            # API endpoints
+│   ├── Dockerfile         # Backend Docker image
 │   └── server.js          # Entry point
 ├── frontend/              # Next.js Application
 │   ├── src/
 │   │   ├── app/           # Pages (Dashboard, Tasks)
 │   │   ├── components/    # Reusable UI components
 │   │   └── lib/           # Utility functions (Axios instance)
-└── screenshots/           # Project screenshots for README
+│   └── Dockerfile         # Frontend Docker image
+├── screenshots/           # Project screenshots for README
+└── docker-compose.yml     # Multi-container orchestration
 ```
 
 ## 🛠️ Setup Instructions
 
-Follow these steps to run the project locally on your machine.
+### Run with Docker (Recommended)
 
-### Prerequisites
-- Node.js installed on your machine.
-- MongoDB installed locally OR a MongoDB Atlas cloud database connection string.
+#### Prerequisites
 
-### 1. Backend Setup
-Navigate to the backend directory, install dependencies, and set up environment variables.
-```bash
-cd backend
-npm install
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) installed on your machine.
+
+#### Steps
+
+1. Clone the repository and switch to this branch:
+
+   ```bash
+   git clone https://github.com/ChathuraSamarakoon/TaskMaster.git
+   cd TaskMaster
+   git checkout docker-compose-setup
+   ```
+
+2. Copy the example environment files:
+
+   ```bash
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
+
+   Adjust the values inside if needed (defaults work out of the box for local Docker use).
+
+3. Build and start all services (MongoDB, backend, frontend):
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. Once the containers are running:
+
+   - **Frontend:** http://localhost:3000
+   - **Backend API:** http://localhost:5000/api
+   - **MongoDB:** exposed on `localhost:27017` (data persisted in a Docker volume)
+
+5. To stop the containers:
+
+   ```bash
+   docker compose down
+   ```
+
+   To stop and also remove the database volume (fresh start):
+
+   ```bash
+   docker compose down -v
+   ```
+
+---
+
+## ⚙️ Environment Variables
+
+### `backend/.env.example`
+
 ```
-Create a `.env` file in the `backend` directory and add the following:
-```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string_here
-```
-Start the backend server:
-```bash
-npm run dev
+MONGO_URI=mongodb://mongo:27017/taskmaster
 ```
 
-### 2. Frontend Setup
-Open a new terminal, navigate to the frontend directory, install dependencies, and set up environment variables.
-```bash
-cd frontend
-npm install
+> When running with Docker Compose, `mongo` refers to the MongoDB service name defined in `docker-compose.yml`. If connecting to MongoDB Atlas instead, replace this with your Atlas connection string.
+
+### `frontend/.env.example`
+
 ```
-Create a `.env` file in the `frontend` root directory and add the following:
-```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
-Start the frontend development server:
-```bash
-npm run dev
-```
 
-## 🌐 Running Locally
-Once both servers are running:
-- **Frontend App:** Open `http://localhost:3000` in your browser.
-- **Backend API:** Running on `http://localhost:5000`.
+
+
