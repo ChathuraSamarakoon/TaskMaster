@@ -5,13 +5,13 @@ A full-stack web application built to help users manage their daily tasks effici
 ## 📸 Screenshots
 
 ### Dashboard Overview
-![Dashboard](Screenshots/image_a057ee.png)
+![Dashboard](screenshots/image_a057ee.png)
 
 ### Tasks List & Filtering
-![Tasks List](Screenshots/image_a0584e.png)
+![Tasks List](screenshots/image_a0584e.png)
 
 ### Task Management (Add/Edit Modal)
-![Add Task Modal](Screenshots/image_a05b13.png)
+![Add Task Modal](screenshots/image_a05b13.png)
 
 ## 🚀 Features
 
